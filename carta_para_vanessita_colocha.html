@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Para mi Vanessita Colocha ❤️</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes románticas y legibles de Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --rose-deep: #7f1d1d;
+      --rose-primary: #be123c;
+      --rose-bright: #e11d48;
+      --cream-paper: #fffaf5;
+      --cream-shadow: #f3e5d8;
+      --gold-accent: #d4af37;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at 50% 25%, #4c0519 0%, #2a040e 55%, #160207 100%);
+      color: #fff;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Lienzo de pétalos de rosas cayendo */
+    #petals-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-serif-letter {
+      font-family: 'Lora', serif;
+    }
+
+    /* Contenedor principal */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Estilos del Sobre 3D */
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 230px;
+      margin: 0 auto;
+      perspective: 1200px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+
+    .envelope-wrapper.hidden-stage {
+      transform: translateY(30px) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #f7eadc 0%, #ebd5c1 100%);
+      border-radius: 14px;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(212, 175, 55, 0.35);
+      overflow: hidden;
+    }
+
+    /* Interior oscuro del sobre */
+    .envelope-inside {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #881337 0%, #4c0519 100%);
+      border-radius: 14px;
+    }
+
+    /* Solapas laterales e inferior del sobre */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .envelope-pocket::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #fdf3e7 48%, #ebd3bd 52%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+    }
+
+    .envelope-pocket::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #faeee0 48%, #e6ccb5 52%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+    }
+
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: linear-gradient(0deg, #f3e0ce 0%, #fff7ee 100%);
+      clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+      filter: drop-shadow(0 -3px 6px rgba(88, 28, 36, 0.14));
+      pointer-events: none;
+    }
+
+    /* Solapa superior animada */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: linear-gradient(180deg, #fff8f0 0%, #edd6c0 100%);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+      z-index: 6;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.18));
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 2;
+    }
+
+    /* Sello de cera roja con rosa */
+    .wax-seal {
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 30%, #f43f5e, #be123c 55%, #881337 100%);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.35), 0 0 0 3px rgba(212, 175, 55, 0.45);
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.4s ease, opacity 0.35s ease;
+    }
+
+    .envelope.open .wax-seal {
+      transform: translate(-50%, -50%) scale(0.5);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Etiqueta frontal del sobre */
+    .envelope-label {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      width: 86%;
+      background: rgba(255, 250, 245, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 10px;
+      padding: 6px 12px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(76, 5, 25, 0.12);
+      transition: opacity 0.3s ease;
+    }
+
+    .envelope.open .envelope-label {
+      opacity: 0;
+    }
+
+    /* Papel de la carta desplegada */
+    .letter-card {
+      width: 100%;
+      background: linear-gradient(180deg, #fffcf8 0%, #fdf4eb 100%);
+      color: #3b1219;
+      border-radius: 20px;
+      padding: 1.75rem 1.4rem;
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212, 175, 55, 0.45);
+      position: relative;
+      transform: translateY(28px) scale(0.94);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+      display: none;
+    }
+
+    .letter-card.visible {
+      display: block;
+    }
+
+    .letter-card.active {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Borde decorativo interno de la carta */
+    .letter-inner-border {
+      border: 1px solid rgba(190, 18, 60, 0.22);
+      border-radius: 14px;
+      padding: 1.35rem 1.15rem;
+      position: relative;
+      background-image: radial-gradient(rgba(190, 18, 60, 0.04) 1px, transparent 0);
+      background-size: 18px 18px;
+    }
+
+    /* Botones principales */
+    .btn-rose {
+      background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.42);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-rose:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(225, 29, 72, 0.55);
+    }
+
+    .btn-rose:active {
+      transform: scale(0.97);
+    }
+
+    /* Animación de sacudida para el botón "No" */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-3deg); }
+      40% { transform: translateX(8px) rotate(3deg); }
+      60% { transform: translateX(-6px) rotate(-2deg); }
+      80% { transform: translateX(6px) rotate(2deg); }
+    }
+
+    .shake-anim {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Latido suave en el sello */
+    @keyframes pulse-gentle {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.06); }
+    }
+
+    .seal-pulse {
+      animation: pulse-gentle 2.4s infinite ease-in-out;
+    }
+
+    /* Barra de selección de cartas (Carta #1, #2, etc.) */
+    .letters-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      width: 100%;
+    }
+
+    .letter-tab {
+      padding: 0.45rem 0.95rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      background: rgba(76, 5, 25, 0.72);
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.32);
+      backdrop-filter: blur(6px);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .letter-tab:hover {
+      background: rgba(136, 19, 55, 0.85);
+      border-color: rgba(251, 113, 133, 0.65);
+    }
+
+    .letter-tab.active {
+      background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+      color: #ffffff;
+      border-color: rgba(255, 228, 230, 0.6);
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.45);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fondo animado con pétalos de rosas rojas cayendo -->
+  <canvas id="petals-canvas"></canvas>
+
+  <main class="stage">
+    <!-- Título superior sutil -->
+    <div id="top-badge" class="mb-3 text-center transition-opacity duration-500">
+      <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium tracking-wider uppercase bg-rose-950/70 border border-rose-400/30 text-rose-200 shadow-lg backdrop-blur-sm">
+        <span>🌹</span> Nuestro buzón de cartas <span>🌹</span>
+      </span>
+    </div>
+
+    <!-- SELECTOR DE CARTAS (Se genera automáticamente desde la lista de cartas) -->
+    <nav id="letters-nav" class="letters-nav" aria-label="Seleccionar carta"></nav>
+
+    <!-- VISTA 1: SOBRE CERRADO -->
+    <section id="envelope-section" class="w-full flex flex-col items-center">
+      <div class="envelope-wrapper" id="envelope-wrapper">
+        <div class="envelope" id="envelope">
+          <div class="envelope-inside"></div>
+          <div class="envelope-flap"></div>
+          <div class="envelope-pocket"></div>
+          <div class="envelope-bottom"></div>
+
+          <!-- Sello de cera con ícono de rosa -->
+          <div class="wax-seal seal-pulse" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffe4e6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22v-9" />
+              <path d="M12 13c-3.5 0-6-2.5-6-6 0-2.5 2-4.5 4.5-4.5 1 0 1.5.5 1.5.5s.5-.5 1.5-.5C16 2.5 18 4.5 18 7c0 3.5-2.5 6-6 6Z" />
+              <path d="M12 18c2.5 0 4.5-1.5 5-3.5" />
+              <path d="M12 16c-2.5 0-4.5-1.5-5-3.5" />
+            </svg>
+          </div>
+
+          <!-- Mensaje en el frente del sobre -->
+          <div class="envelope-label">
+            <p id="envelope-front-text" class="font-script text-2xl sm:text-[26px] text-rose-800 leading-tight">
+              Te amo demasiado mi vanessita colocha
+            </p>
+            <span id="envelope-date-badge" class="block text-[11px] font-medium uppercase tracking-widest text-rose-600/80 mt-0.5">
+              Carta #1 • Ramo de Rosas
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón para abrir la carta -->
+      <button
+        id="btn-open"
+        type="button"
+        class="btn-rose mt-7 px-8 py-3.5 rounded-full font-semibold text-base tracking-wide flex items-center gap-2.5 cursor-pointer"
+      >
+        <span id="btn-open-text">Abrir Carta #1</span>
+        <span class="text-lg">💌</span>
+      </button>
+    </section>
+
+    <!-- VISTA 2: CARTA ABIERTA CON EL TEXTO -->
+    <section id="letter-section" class="letter-card" aria-live="polite">
+      <div class="letter-inner-border">
+        <!-- Encabezado de la carta (se llena dinámicamente) -->
+        <div class="text-center mb-4">
+          <div class="inline-block text-2xl mb-1">🌹❤️🌹</div>
+          <span id="letter-date-label" class="block text-xs font-medium uppercase tracking-widest text-rose-500 mb-1">
+            Carta #1 • Diciembre 2026
+          </span>
+          <h1 id="letter-title" class="font-script text-4xl sm:text-[42px] text-rose-700 leading-none">
+            Para mi Vanessita colocha
+          </h1>
+          <div class="w-24 h-0.5 bg-gradient-to-r from-transparent via-rose-400 to-transparent mx-auto mt-2"></div>
+        </div>
+
+        <!-- Cuerpo de la carta (se llena automáticamente según la carta elegida) -->
+        <div id="letter-body" class="font-serif-letter text-[15.5px] sm:text-base leading-relaxed text-rose-950/90 space-y-3.5 text-left"></div>
+
+        <!-- Firma -->
+        <div class="mt-5 pt-3 border-t border-rose-200/80 text-right">
+          <p id="letter-signature" class="font-script text-3xl text-rose-700">
+            Con todo mi amor, tu esposo ❤️
+          </p>
+        </div>
+      </div>
+
+      <!-- Botón para volver a cerrar la carta -->
+      <div class="mt-5 flex justify-center">
+        <button
+          id="btn-close"
+          type="button"
+          class="px-7 py-3 rounded-full font-medium text-sm bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 shadow-sm transition active:scale-95 flex items-center gap-2 cursor-pointer"
+        >
+          <span>Cerrar carta</span>
+          <span>✉️</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL INTERACTIVO: PREGUNTA DEL BESO -->
+  <div
+    id="kiss-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm transition-opacity duration-300"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-question"
+  >
+    <div id="modal-box" class="w-full max-w-sm bg-gradient-to-b from-[#fffaf5] to-[#fce7eb] text-rose-950 rounded-3xl p-6 shadow-2xl border-2 border-rose-300 text-center relative overflow-hidden">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-rose-100 border border-rose-300 flex items-center justify-center text-3xl shadow-inner">
+        😘
+      </div>
+
+      <h2 id="modal-question" class="font-serif-letter font-semibold text-xl sm:text-2xl text-rose-900 leading-snug mb-2">
+        ¿Ya le diste el beso a tu esposo para abrir la carta?
+      </h2>
+
+      <!-- Mensaje dinámico si presiona "No" -->
+      <p id="no-feedback" class="min-h-[2.5rem] text-sm font-medium text-rose-600 mb-4 flex items-center justify-center px-2">
+        Promete decir la verdad... 🌹
+      </p>
+
+      <!-- Opciones Sí y No -->
+      <div class="flex items-center justify-center gap-3 relative min-h-[52px]">
+        <button
+          id="btn-yes"
+          type="button"
+          class="btn-rose px-7 py-3 rounded-full font-semibold text-base cursor-pointer z-10"
+        >
+          Sí 💋
+        </button>
+
+        <button
+          id="btn-no"
+          type="button"
+          class="px-6 py-3 rounded-full font-medium text-base bg-white text-rose-800 border border-rose-300 hover:bg-rose-50 transition-all duration-200 cursor-pointer"
+        >
+          No
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 💌 ARCHIVO DE CARTAS (AQUÍ PUEDES EDITAR Y AGREGAR MÁS CARTAS EN EL FUTURO)
+    // =========================================================================
+    // INSTRUCCIONES:
+    // 1. Para editar la Carta #1 hoy: cambia los textos dentro de "parrafos: [ ... ]".
+    // 2. Para agregar Carta #2, Carta #3, etc. en el futuro: copia todo el bloque
+    //    desde { hasta }, pégalo al final de la lista (antes del ];) y cambia los datos.
+    // 3. La página siempre mostrará automáticamente la ÚLTIMA carta de la lista primero.
+    // =========================================================================
+
+    const CARTAS = [
+      {
+        numero: "Carta #1",
+        fecha: "Ramo de Rosas • Diciembre 2026",
+        fraseSobre: "Te amo demasiado mi vanessita colocha",
+        titulo: "Para mi Vanessita colocha",
+        parrafos: [
+          "Mi amor, hoy quise sorprenderte con estas rosas rojas y este pequeño detalle hecho especialmente para ti, porque te mereces todo lo bonito de este mundo.",
+          "Gracias por iluminar mis días con tu sonrisa, por tus risas, por tus colochos hermosos y por ser la mejor compañera de vida que pude pedir. Cada momento a tu lado es mi lugar favorito."
+        ],
+        fraseDestacada: "“Te amo demasiado mi vanessita colocha”",
+        firma: "Con todo mi amor, tu esposo ❤️"
+      }
+
+      // =======================================================================
+      // EJEMPLO PARA CUANDO QUIERAS AGREGAR LA CARTA #2 (Solo borra los /* y */)
+      // =======================================================================
+      /*
+      ,{
+        numero: "Carta #2",
+        fecha: "Nuestra siguiente sorpresa • 2027",
+        fraseSobre: "Otra cartita para mi Vanessita colocha",
+        titulo: "Seguimos sumando momentos",
+        parrafos: [
+          "Aquí escribes el primer párrafo de tu segunda carta...",
+          "Aquí escribes el segundo párrafo con lo que sientas en ese momento..."
+        ],
+        fraseDestacada: "“Cada día te amo más, mi vanessita colocha”",
+        firma: "Siempre tuyo, tu esposo ❤️"
+      }
+      */
+    ];
+
+    // ==========================================
+    // 1. ANIMACIÓN DE PÉTALOS DE ROSAS ROJAS
+    // ==========================================
+    const canvas = document.getElementById('petals-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const petalColors = [
+      ['#e11d48', '#9f1239'], // Rojo vibrante a carmesí
+      ['#be123c', '#881337'], // Rojo rosa profundo
+      ['#f43f5e', '#be123c'], // Rubí luminoso
+      ['#9f1239', '#4c0519']  // Borgoña aterciopelado
+    ];
+
+    class RosePetal {
+      constructor(initial = false) {
+        this.reset(initial);
+      }
+
+      reset(initial = false) {
+        this.x = Math.random() * width;
+        this.y = initial ? Math.random() * height : -30 - Math.random() * 60;
+        this.size = 9 + Math.random() * 11;
+        this.speedY = 1.1 + Math.random() * 1.6;
+        this.speedX = (Math.random() - 0.5) * 0.8;
+        this.swayAmplitude = 0.6 + Math.random() * 1.4;
+        this.swayFrequency = 0.015 + Math.random() * 0.02;
+        this.phase = Math.random() * Math.PI * 2;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotationSpeed = (Math.random() - 0.5) * 0.035;
+        this.flip = Math.random() * Math.PI;
+        this.flipSpeed = 0.02 + Math.random() * 0.03;
+        this.opacity = 0.65 + Math.random() * 0.35;
+        this.palette = petalColors[Math.floor(Math.random() * petalColors.length)];
+      }
+
+      update() {
+        this.phase += this.swayFrequency;
+        this.y += this.speedY;
+        this.x += this.speedX + Math.sin(this.phase) * this.swayAmplitude;
+        this.rotation += this.rotationSpeed;
+        this.flip += this.flipSpeed;
+
+        if (this.y > height + 35 || this.x < -40 || this.x > width + 40) {
+          this.reset(false);
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        // Efecto 3D sutil de giro del pétalo en el aire
+        const scaleY = 0.55 + Math.abs(Math.cos(this.flip)) * 0.45;
+        ctx.scale(1, scaleY);
+        ctx.globalAlpha = this.opacity;
+
+        const grad = ctx.createRadialGradient(
+          -this.size * 0.2,
+          -this.size * 0.2,
+          this.size * 0.1,
+          0,
+          0,
+          this.size
+        );
+        grad.addColorStop(0, this.palette[0]);
+        grad.addColorStop(1, this.palette[1]);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        // Forma orgánica de pétalo de rosa
+        ctx.moveTo(0, -this.size);
+        ctx.bezierCurveTo(
+          this.size * 0.95,
+          -this.size * 0.85,
+          this.size * 1.05,
+          this.size * 0.45,
+          0,
+          this.size
+        );
+        ctx.bezierCurveTo(
+          -this.size * 1.05,
+          this.size * 0.45,
+          -this.size * 0.95,
+          -this.size * 0.85,
+          0,
+          -this.size
+        );
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    const petalCount = window.innerWidth < 600 ? 32 : 48;
+    const petals = Array.from({ length: petalCount }, () => new RosePetal(true));
+
+    function animatePetals() {
+      ctx.clearRect(0, 0, width, height);
+      for (const petal of petals) {
+        petal.update();
+        petal.draw();
+      }
+      requestAnimationFrame(animatePetals);
+    }
+
+    window.onload = () => {
+      animatePetals();
+    };
+
+    // ==========================================
+    // 2. LÓGICA INTERACTIVA DEL SOBRE Y PREGUNTA
+    // ==========================================
+    const btnOpen = document.getElementById('btn-open');
+    const btnClose = document.getElementById('btn-close');
+    const kissModal = document.getElementById('kiss-modal');
+    const modalBox = document.getElementById('modal-box');
+    const btnYes = document.getElementById('btn-yes');
+    const btnNo = document.getElementById('btn-no');
+    const noFeedback = document.getElementById('no-feedback');
+
+    const envelope = document.getElementById('envelope');
+    const envelopeWrapper = document.getElementById('envelope-wrapper');
+    const envelopeSection = document.getElementById('envelope-section');
+    const letterSection = document.getElementById('letter-section');
+    const topBadge = document.getElementById('top-badge');
+
+    // Elementos dinámicos de las cartas
+    const lettersNav = document.getElementById('letters-nav');
+    const envelopeFrontText = document.getElementById('envelope-front-text');
+    const envelopeDateBadge = document.getElementById('envelope-date-badge');
+    const btnOpenText = document.getElementById('btn-open-text');
+    const letterDateLabel = document.getElementById('letter-date-label');
+    const letterTitle = document.getElementById('letter-title');
+    const letterBody = document.getElementById('letter-body');
+    const letterSignature = document.getElementById('letter-signature');
+
+    // Por defecto seleccionamos la carta más reciente (la última del arreglo)
+    let currentLetterIndex = CARTAS.length - 1;
+
+    function renderLetterTabs() {
+      lettersNav.innerHTML = '';
+      // Si solo hay 1 carta, mostramos una sola etiqueta discreta; si hay varias, todas las pestañas
+      CARTAS.forEach((carta, index) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = `letter-tab ${index === currentLetterIndex ? 'active' : ''}`;
+        tab.textContent = `${carta.numero} 🌹`;
+        tab.addEventListener('click', () => selectLetter(index));
+        lettersNav.appendChild(tab);
+      });
+    }
+
+    function loadLetterContent(index) {
+      const carta = CARTAS[index];
+      envelopeFrontText.textContent = carta.fraseSobre;
+      envelopeDateBadge.textContent = `${carta.numero} • ${carta.fecha}`;
+      btnOpenText.textContent = `Abrir ${carta.numero}`;
+
+      letterDateLabel.textContent = `${carta.numero} • ${carta.fecha}`;
+      letterTitle.textContent = carta.titulo;
+      letterSignature.textContent = carta.firma;
+
+      // Construir párrafos de la carta
+      letterBody.innerHTML = '';
+      carta.parrafos.forEach((texto) => {
+        const p = document.createElement('p');
+        p.textContent = texto;
+        letterBody.appendChild(p);
+      });
+
+      if (carta.fraseDestacada) {
+        const highlight = document.createElement('p');
+        highlight.className = 'font-semibold text-rose-800 italic text-center pt-1';
+        highlight.textContent = carta.fraseDestacada;
+        letterBody.appendChild(highlight);
+      }
+    }
+
+    function selectLetter(index) {
+      if (index === currentLetterIndex && letterSection.classList.contains('visible')) return;
+      currentLetterIndex = index;
+      renderLetterTabs();
+      loadLetterContent(index);
+
+      // Si estaba abierta una carta anterior, regresamos al sobre cerrado de la nueva carta elegida
+      if (letterSection.classList.contains('visible')) {
+        letterSection.classList.remove('active');
+        setTimeout(() => {
+          letterSection.classList.remove('visible');
+          envelopeSection.classList.remove('hidden');
+          topBadge.classList.remove('opacity-0');
+          envelope.classList.remove('open');
+          requestAnimationFrame(() => {
+            envelopeWrapper.classList.remove('hidden-stage');
+            btnOpen.classList.remove('opacity-0', 'pointer-events-none');
+          });
+        }, 300);
+      }
+    }
+
+    // Inicializar con la carta más reciente
+    renderLetterTabs();
+    loadLetterContent(currentLetterIndex);
+
+    const playfulMessages = [
+      '¡Error! Debes darle su beso primero para desbloquearla 😘',
+      '¡Ups! Ese botón no funciona sin un besito a tu esposo 💋',
+      'Inténtalo de nuevo después de darle un beso bien tronado ❤️',
+      'Sistema bloqueado: falta el beso de mi Vanessita colocha 🌹',
+      '¡Nada de "No"! Ve y dale su beso ahorita mismo 😍'
+    ];
+    let noCount = 0;
+
+    // Al presionar "Abrir carta" -> Mostrar pregunta del beso
+    btnOpen.addEventListener('click', () => {
+      noCount = 0;
+      noFeedback.textContent = 'Promete decir la verdad... 🌹';
+      btnNo.style.transform = 'translate(0, 0)';
+      kissModal.classList.remove('hidden');
+      kissModal.classList.add('flex');
+    });
+
+    // Al presionar "No" -> Mensaje gracioso y movimiento juguetón
+    btnNo.addEventListener('click', () => {
+      noFeedback.textContent = playfulMessages[noCount % playfulMessages.length];
+      noCount++;
+
+      // Sacudir tarjeta
+      modalBox.classList.remove('shake-anim');
+      void modalBox.offsetWidth;
+      modalBox.classList.add('shake-anim');
+
+      // Mover ligeramente el botón "No" dentro de un rango seguro en pantalla móvil
+      const offsetX = (Math.random() - 0.5) * 90;
+      const offsetY = (Math.random() - 0.5) * 36;
+      btnNo.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+    });
+
+    // Al presionar "Sí" -> Cerrar pregunta, abrir solapa del sobre y desplegar carta
+    btnYes.addEventListener('click', () => {
+      kissModal.classList.add('hidden');
+      kissModal.classList.remove('flex');
+
+      // Ráfaga extra de pétalos al decir que sí
+      for (let i = 0; i < 14; i++) {
+        const extra = new RosePetal(false);
+        extra.y = Math.random() * (height * 0.4);
+        petals.push(extra);
+        if (petals.length > 75) petals.shift();
+      }
+
+      // 1. Abrir la solapa del sobre
+      envelope.classList.add('open');
+
+      // 2. Desvanecer el sobre y mostrar la carta desplegada
+      setTimeout(() => {
+        envelopeWrapper.classList.add('hidden-stage');
+        btnOpen.classList.add('opacity-0', 'pointer-events-none');
+        topBadge.classList.add('opacity-0');
+
+        setTimeout(() => {
+          envelopeSection.classList.add('hidden');
+          letterSection.classList.add('visible');
+          requestAnimationFrame(() => {
+            letterSection.classList.add('active');
+          });
+        }, 320);
+      }, 650);
+    });
+
+    // Al presionar "Cerrar carta" -> Guardar carta y volver al sobre cerrado
+    btnClose.addEventListener('click', () => {
+      letterSection.classList.remove('active');
+
+      setTimeout(() => {
+        letterSection.classList.remove('visible');
+        envelopeSection.classList.remove('hidden');
+        topBadge.classList.remove('opacity-0');
+
+        requestAnimationFrame(() => {
+          envelopeWrapper.classList.remove('hidden-stage');
+          btnOpen.classList.remove('opacity-0', 'pointer-events-none');
+
+          // Cerrar la solapa después de que reaparezca el sobre
+          setTimeout(() => {
+            envelope.classList.remove('open');
+          }, 300);
+        });
+      }, 450);
+    });
+  </script>
+</body>
+</html>
